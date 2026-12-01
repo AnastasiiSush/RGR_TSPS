@@ -1,0 +1,31 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Бланк замовлення{% endblock %}
+{% block content %}
+<h3>Бланк замовлення — столик №{{ visit.table.number }}</h3>
+<p class="text-muted">Вкажіть кількість порцій. Бланк буде передано шеф-кухарю.</p>
+{% if not menu %}<div class="alert alert-warning">Меню не складене — немає страв для замовлення.</div>{% endif %}
+<form method="post">{% csrf_token %}
+  <div class="card mb-3">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th>Страва</th><th>Ціна</th><th>Можна приготувати</th><th style="width:120px">Кількість</th></tr></thead>
+      <tbody>
+      {% for category, dishes in groups %}
+        <tr class="table-light"><td colspan="4"><b>{{ category }}</b></td></tr>
+        {% for d in dishes %}
+          {% with portions=d.max_portions %}
+          <tr class="{% if portions == 0 %}text-muted{% endif %}">
+            <td>{{ d.name }}</td><td>{{ d.price|floatformat:2 }} грн</td>
+            <td>{% if portions == 0 %}<span class="badge bg-danger">немає продуктів</span>{% elif portions >= 999 %}—{% else %}{{ portions }} порц.{% endif %}</td>
+            <td><input type="number" min="0" {% if portions < 999 %}max="{{ portions }}"{% endif %} name="qty_{{ d.pk }}" value="0" class="form-control form-control-sm" {% if portions == 0 %}disabled{% endif %}></td>
+          </tr>
+          {% endwith %}
+        {% endfor %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="mb-3" style="max-width:500px">{{ note_form.note.label_tag }} {{ note_form.note }}</div>
+  <button class="btn btn-dark"><i class="bi bi-send"></i> Передати шеф-кухарю</button>
+  <a href="{% url 'visit_detail' visit.pk %}" class="btn btn-outline-secondary">Назад</a>
+</form>
+{% endblock %}

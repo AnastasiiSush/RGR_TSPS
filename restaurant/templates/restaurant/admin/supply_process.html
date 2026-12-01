@@ -1,0 +1,26 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Обробка замовлення #{{ supply.pk }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <h4>Замовлення продуктів #{{ supply.pk }}</h4>
+      <p class="text-muted small">Зв'яжіться з постачальником, вкажіть ціни, яких він дотримується, і день поставки.</p>
+      <form method="post" novalidate>{% csrf_token %}
+        {{ formset.management_form }}
+        <table class="table align-middle">
+          <thead><tr><th>Продукт</th><th>Кількість</th><th style="width:180px">Ціна за од., грн</th></tr></thead>
+          {% for f in formset %}
+            <tr><td>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{{ f.instance.product.name }}</td>
+              <td>{{ f.instance.quantity|floatformat:"-3" }} {{ f.instance.product.unit }}</td>
+              <td>{{ f.price }}{% for e in f.price.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td></tr>
+          {% endfor %}
+        </table>
+        {% include 'restaurant/_form_fields.html' %}
+        <button class="btn btn-dark">Передати замовлення постачальнику</button>
+        <a href="{% url 'supply_list' %}" class="btn btn-outline-secondary">Назад</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

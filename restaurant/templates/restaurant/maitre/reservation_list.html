@@ -1,0 +1,36 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Бронювання{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Бронювання на {{ date|date:"d.m.Y" }}</h3>
+  <form class="d-flex gap-2" method="get">
+    {{ filter_form.date }}
+    <button class="btn btn-outline-dark">Показати</button>
+    <a href="{% url 'reservation_create' %}" class="btn btn-dark text-nowrap"><i class="bi bi-plus"></i> Нове</a>
+  </form>
+</div>
+<div class="card">
+<table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>Час</th><th>Столик</th><th>Клієнт</th><th>Телефон</th><th>Гостей</th><th>Коментар</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reservations %}
+    <tr class="{% if r.status == 'cancelled' %}text-muted{% endif %}">
+      <td>{{ r.time|time:"H:i" }}</td><td>№{{ r.table.number }}</td><td>{{ r.client_name }}</td>
+      <td>{{ r.phone }}</td><td>{{ r.guests }}</td><td>{{ r.comment }}</td>
+      <td><span class="badge {% if r.status == 'active' %}bg-warning text-dark{% elif r.status == 'arrived' %}bg-success{% else %}bg-secondary{% endif %}">{{ r.get_status_display }}</span></td>
+      <td class="text-end text-nowrap">
+        {% if r.status == 'active' %}
+          <a href="{% url 'seat_client' %}?reservation={{ r.pk }}" class="btn btn-sm btn-success">Прибув</a>
+          <a href="{% url 'reservation_edit' r.pk %}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="{% url 'reservation_cancel' r.pk %}" class="d-inline" onsubmit="return confirm('Скасувати бронювання?')">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="8" class="text-center text-muted py-4">Бронювань на цю дату немає</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

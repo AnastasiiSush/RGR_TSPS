@@ -1,0 +1,9 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Доступ заборонено{% endblock %}
+{% block content %}
+<div class="text-center mt-5">
+  <h1 class="display-4"><i class="bi bi-shield-lock"></i> 403</h1>
+  <p class="lead">Ця сторінка недоступна для вашої ролі.</p>
+  <a href="{% url 'dashboard' %}" class="btn btn-dark">На головну</a>
+</div>
+{% endblock %}

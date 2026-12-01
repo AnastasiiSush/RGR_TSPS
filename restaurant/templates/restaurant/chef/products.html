@@ -1,0 +1,25 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Продукти{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Продукти на складі</h3>
+  <div>
+    <a href="{% url 'product_create' %}" class="btn btn-outline-dark"><i class="bi bi-plus"></i> Продукт</a>
+    <a href="{% url 'supply_create' %}" class="btn btn-dark"><i class="bi bi-truck"></i> Замовити продукти</a>
+  </div>
+</div>
+<div class="card">
+<table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>Продукт</th><th>Залишок</th><th>Мінімум</th><th>Стан</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr class="{% if p.is_low %}table-warning{% endif %}">
+      <td>{{ p.name }}</td><td>{{ p.quantity|floatformat:"-3" }} {{ p.unit }}</td><td>{{ p.min_quantity|floatformat:"-3" }} {{ p.unit }}</td>
+      <td>{% if p.is_low %}<span class="badge bg-warning text-dark">закінчується</span>{% else %}<span class="badge bg-success">достатньо</span>{% endif %}</td>
+      <td class="text-end"><a href="{% url 'product_edit' p.pk %}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Вхід{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5 col-lg-4">
+    <div class="card p-4">
+      <h3 class="text-center mb-1"><i class="bi bi-cup-hot"></i> Ресторан «Смак»</h3>
+      <p class="text-center text-muted mb-4">Інформаційна система ресторану</p>
+      {% if form.errors %}<div class="alert alert-danger">Невірний логін або пароль.</div>{% endif %}
+      <form method="post">{% csrf_token %}
+        <div class="mb-3"><label class="form-label">Логін</label>
+          <input name="username" class="form-control" autofocus required></div>
+        <div class="mb-3"><label class="form-label">Пароль</label>
+          <input type="password" name="password" class="form-control" required></div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-dark w-100">Увійти</button>
+      </form>
+      <details class="mt-4 small text-muted">
+        <summary>Тестові облікові записи</summary>
+        <table class="table table-sm mt-2 mb-0">
+          <tr><td>admin</td><td>admin123</td><td>Адміністратор</td></tr>
+          <tr><td>maitre</td><td>maitre123</td><td>Метрдотель</td></tr>
+          <tr><td>waiter1</td><td>waiter123</td><td>Офіціант</td></tr>
+          <tr><td>waiter2</td><td>waiter123</td><td>Офіціант</td></tr>
+          <tr><td>chef</td><td>chef123</td><td>Шеф-кухар</td></tr>
+        </table>
+      </details>
+    </div>
+  </div>
+</div>
+{% endblock %}

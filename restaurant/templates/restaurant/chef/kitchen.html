@@ -1,0 +1,20 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Кухня{% endblock %}
+{% block content %}
+<h3 class="mb-3">Кухня — бланки замовлень</h3>
+<div class="row g-3">
+  <div class="col-md-4">
+    <h5><span class="badge bg-primary">{{ new|length }}</span> Нові</h5>
+    {% for o in new %}{% include 'restaurant/chef/_order_card.html' with action='cook' label='Почати готувати' btn='btn-warning' %}{% empty %}<p class="text-muted">Немає</p>{% endfor %}
+  </div>
+  <div class="col-md-4">
+    <h5><span class="badge bg-warning text-dark">{{ cooking|length }}</span> Готуються</h5>
+    {% for o in cooking %}{% include 'restaurant/chef/_order_card.html' with action='ready' label='Готово' btn='btn-success' %}{% empty %}<p class="text-muted">Немає</p>{% endfor %}
+  </div>
+  <div class="col-md-4">
+    <h5><span class="badge bg-success">{{ ready|length }}</span> Очікують офіціанта</h5>
+    {% for o in ready %}{% include 'restaurant/chef/_order_card.html' with action='' %}{% empty %}<p class="text-muted">Немає</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>setTimeout(() => location.reload(), 30000);</script>{% endblock %}

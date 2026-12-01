@@ -1,0 +1,21 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Постачальники{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Постачальники харчів</h3>
+  <a href="{% url 'supplier_create' %}" class="btn btn-dark"><i class="bi bi-plus"></i> Додати</a>
+</div>
+<div class="card">
+<table class="table table-hover mb-0">
+  <thead><tr><th>Назва</th><th>Контактна особа</th><th>Телефон</th><th>E-mail</th><th>Продукти</th><th></th></tr></thead>
+  <tbody>
+  {% for s in suppliers %}
+    <tr><td>{{ s.name }}</td><td>{{ s.contact_person }}</td><td>{{ s.phone }}</td><td>{{ s.email }}</td><td class="small">{{ s.products_note }}</td>
+      <td class="text-end"><a href="{% url 'supplier_edit' s.pk %}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a></td></tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted py-4">Постачальників немає</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

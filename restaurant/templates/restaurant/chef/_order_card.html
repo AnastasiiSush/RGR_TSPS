@@ -1,0 +1,17 @@
+<div class="card p-3 mb-2">
+  <div class="d-flex justify-content-between">
+    <b>Бланк #{{ o.pk }} · столик №{{ o.visit.table.number }}</b>
+    <span class="small text-muted">{{ o.created_at|time:"H:i" }}</span>
+  </div>
+  <div class="small text-muted">Офіціант: {{ o.waiter.get_full_name|default:o.waiter.username }}</div>
+  <ul class="mb-1 mt-2">
+    {% for i in o.items.all %}<li>{{ i.dish.name }} — <b>{{ i.quantity }}</b></li>{% endfor %}
+  </ul>
+  {% if o.note %}<div class="small"><i class="bi bi-chat-left-text"></i> {{ o.note }}</div>{% endif %}
+  {% if action %}
+  <form method="post" action="{% url 'order_status' o.pk %}" class="mt-2">{% csrf_token %}
+    <input type="hidden" name="action" value="{{ action }}">
+    <button class="btn btn-sm {{ btn }} w-100">{{ label }}</button>
+  </form>
+  {% endif %}
+</div>

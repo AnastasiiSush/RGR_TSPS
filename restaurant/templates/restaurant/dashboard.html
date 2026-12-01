@@ -1,0 +1,57 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Головна{% endblock %}
+{% block content %}
+<h2 class="mb-1">Вітаємо, {{ user.get_full_name|default:user.username }}!</h2>
+<p class="text-muted">Сьогодні {{ today|date:"l, d E Y" }}</p>
+
+{% if not user_roles %}
+  <div class="alert alert-warning">Вашому обліковому запису не призначено жодної ролі. Зверніться до адміністратора.</div>
+{% endif %}
+
+{% if is_maitre %}
+<h5 class="mt-4">Метрдотель</h5>
+<div class="row g-3">
+  <div class="col-md-3"><div class="card p-3 state-free"><div class="text-muted">Вільні столики</div><div class="stat">{{ tables_free }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 state-reserved"><div class="text-muted">Заброньовані</div><div class="stat">{{ tables_reserved }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3 state-occupied"><div class="text-muted">Зайняті</div><div class="stat">{{ tables_occupied }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Бронювань сьогодні</div><div class="stat">{{ reservations_today }}</div></div></div>
+</div>
+<div class="mt-2"><a href="{% url 'seat_client' %}" class="btn btn-dark btn-sm">Розмістити клієнта</a>
+  <a href="{% url 'reservation_create' %}" class="btn btn-outline-dark btn-sm">Забронювати столик</a></div>
+{% endif %}
+
+{% if is_waiter %}
+<h5 class="mt-4">Офіціант</h5>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted">Мої столики</div><div class="stat">{{ my_visits }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3 {% if new_calls %}state-reserved{% endif %}"><div class="text-muted">Нові виклики</div><div class="stat">{{ new_calls }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3 {% if ready_orders %}state-free{% endif %}"><div class="text-muted">Готові страви до подачі</div><div class="stat">{{ ready_orders }}</div></div></div>
+</div>
+<div class="mt-2"><a href="{% url 'waiter_home' %}" class="btn btn-dark btn-sm">Перейти до столиків</a></div>
+{% endif %}
+
+{% if is_chef %}
+<h5 class="mt-4">Шеф-кухар</h5>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted">Нові бланки</div><div class="stat">{{ kitchen_new }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted">Готуються</div><div class="stat">{{ kitchen_cooking }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3 {% if not menu_tomorrow %}state-occupied{% else %}state-free{% endif %}">
+    <div class="text-muted">Меню на завтра</div><div class="stat fs-4 mt-2">{% if menu_tomorrow %}складено{% else %}не складено{% endif %}</div></div></div>
+</div>
+{% if low_products %}
+<div class="alert alert-warning mt-3"><b>Закінчуються продукти:</b>
+  {% for p in low_products %}{{ p.name }} ({{ p.quantity|floatformat:"-3" }} {{ p.unit }}){% if not forloop.last %}, {% endif %}{% endfor %}
+  — <a href="{% url 'supply_create' %}">оформити замовлення</a></div>
+{% endif %}
+{% endif %}
+
+{% if is_admin %}
+<h5 class="mt-4">Адміністратор</h5>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card p-3"><div class="text-muted">Виручка за сьогодні</div><div class="stat">{{ revenue_today|floatformat:2 }} грн</div></div></div>
+  <div class="col-md-6"><div class="card p-3"><div class="text-muted">Замовлення продуктів в обробці</div><div class="stat">{{ supply_pending }}</div></div></div>
+</div>
+<div class="mt-2"><a href="{% url 'day_report' %}" class="btn btn-dark btn-sm">Звіт за день</a>
+  <a href="{% url 'supply_list' %}" class="btn btn-outline-dark btn-sm">Замовлення продуктів</a></div>
+{% endif %}
+{% endblock %}

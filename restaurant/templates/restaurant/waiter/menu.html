@@ -1,0 +1,27 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Меню{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <h2 class="text-center mb-1">Меню</h2>
+      {% if menu %}
+        <p class="text-center text-muted">на {{ menu.date|date:"d.m.Y" }}
+          {% if menu.date != today %}<span class="text-danger">(меню на сьогодні ще не складене — показано останнє)</span>{% endif %}</p>
+        {% for category, dishes in groups %}
+          <h5 class="mt-3 border-bottom pb-1">{{ category }}</h5>
+          {% for d in dishes %}
+            <div class="d-flex justify-content-between">
+              <div>{{ d.name }}<div class="small text-muted">{{ d.description }}</div></div>
+              <div class="text-nowrap fw-bold">{{ d.price|floatformat:2 }} грн</div>
+            </div>
+          {% endfor %}
+        {% endfor %}
+      {% else %}
+        <p class="text-center text-muted">Меню ще не складене шеф-кухарем.</p>
+      {% endif %}
+      <button onclick="window.print()" class="btn btn-outline-dark mt-4 no-print">Друкувати</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

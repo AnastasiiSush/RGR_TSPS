@@ -1,0 +1,20 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Розрахунок{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card p-4">
+      <h4>Розрахунок — столик №{{ visit.table.number }}</h4>
+      <div class="display-6 my-3">До сплати: <b>{{ amount|floatformat:2 }} грн</b></div>
+      {% if unfinished %}
+        <div class="alert alert-warning">Є неподані замовлення ({{ unfinished|length }}). Подайте їх або скасуйте перед розрахунком.</div>
+      {% endif %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include 'restaurant/_form_fields.html' %}
+        <button class="btn btn-success" {% if unfinished or not amount %}disabled{% endif %}><i class="bi bi-receipt"></i> Прийняти оплату і видати чек</button>
+        <a href="{% url 'visit_detail' visit.pk %}" class="btn btn-outline-secondary">Назад</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

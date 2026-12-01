@@ -1,0 +1,31 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Замовлення продуктів{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <h4>Замовлення на продукти</h4>
+      <p class="text-muted small">Замовлення передається адміністратору ресторану, який зв'язується з постачальником,
+        оплачує замовлення і вказує день поставки. Продукти, що закінчуються, підставлені автоматично.</p>
+      <form method="post" novalidate>{% csrf_token %}
+        {{ formset.management_form }}
+        {% for e in formset.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+        <table class="table align-middle">
+          <thead><tr><th>Продукт</th><th style="width:180px">Кількість</th></tr></thead>
+          <tbody>
+          {% for f in formset %}
+            <tr>
+              <td>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{{ f.product }}{% for e in f.product.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+              <td>{{ f.quantity }}{% for e in f.quantity.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% include 'restaurant/_form_fields.html' %}
+        <button class="btn btn-dark"><i class="bi bi-send"></i> Передати адміністратору</button>
+        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Скасувати</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

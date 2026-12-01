@@ -1,0 +1,46 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Столик №{{ visit.table.number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h3 class="mb-0">Столик №{{ visit.table.number }}</h3>
+    <div class="text-muted">{{ visit.client_name|default:"Гість" }} · {{ visit.guests }} ос. · номерок гардеробу: {{ visit.coat_ticket|default:"—" }} · {{ visit.get_status_display }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    {% if visit.is_active %}
+      <a href="{% url 'show_menu' %}" class="btn btn-outline-dark"><i class="bi bi-book"></i> Меню</a>
+      <a href="{% url 'order_create' visit.pk %}" class="btn btn-dark"><i class="bi bi-pencil-square"></i> Новий бланк</a>
+      <a href="{% url 'visit_pay' visit.pk %}" class="btn btn-success"><i class="bi bi-cash-coin"></i> Розрахувати</a>
+    {% elif visit.payment %}
+      <a href="{% url 'receipt' visit.payment.pk %}" class="btn btn-outline-dark">Чек</a>
+    {% endif %}
+  </div>
+</div>
+
+{% for o in orders %}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center bg-white">
+    <span><b>Бланк #{{ o.pk }}</b> · {{ o.created_at|time:"H:i" }}{% if o.note %} · <i>{{ o.note }}</i>{% endif %}</span>
+    <span>
+      <span class="badge {% if o.status == 'ready' %}bg-success{% elif o.status == 'cooking' %}bg-warning text-dark{% elif o.status == 'served' %}bg-secondary{% elif o.status == 'cancelled' %}bg-light text-muted{% else %}bg-primary{% endif %}">{{ o.get_status_display }}</span>
+      {% if o.status == 'ready' %}
+        <form method="post" action="{% url 'order_serve' o.pk %}" class="d-inline">{% csrf_token %}
+          <input type="hidden" name="next" value="visit"><button class="btn btn-sm btn-success ms-2">Подано</button></form>
+      {% elif o.status == 'new' %}
+        <form method="post" action="{% url 'order_cancel' o.pk %}" class="d-inline">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger ms-2">Скасувати</button></form>
+      {% endif %}
+    </span>
+  </div>
+  <table class="table table-sm mb-0">
+    {% for i in o.items.all %}
+      <tr><td class="ps-3">{{ i.dish.name }}</td><td>{{ i.quantity }} × {{ i.price }}</td><td class="text-end pe-3">{{ i.subtotal|floatformat:2 }} грн</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% empty %}
+  <div class="card p-4 text-center text-muted">Замовлень ще немає. Принесіть клієнту меню та запишіть замовлення на бланк.</div>
+{% endfor %}
+
+<div class="text-end fs-4">Разом: <b>{{ visit.total|floatformat:2 }} грн</b></div>
+{% endblock %}

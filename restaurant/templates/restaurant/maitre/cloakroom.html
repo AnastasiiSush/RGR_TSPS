@@ -1,0 +1,26 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Гардероб{% endblock %}
+{% block content %}
+<h3 class="mb-3">Гардероб — видані номерки</h3>
+<div class="card">
+<table class="table mb-0 align-middle">
+  <thead><tr><th>Номерок</th><th>Клієнт</th><th>Столик</th><th>Стан обслуговування</th><th></th></tr></thead>
+  <tbody>
+  {% for v in visits %}
+    <tr>
+      <td><span class="badge bg-dark fs-6">{{ v.coat_ticket }}</span></td>
+      <td>{{ v.client_name|default:"Гість" }}</td><td>№{{ v.table.number }}</td>
+      <td>{{ v.get_status_display }}</td>
+      <td class="text-end">
+        <form method="post" action="{% url 'coat_return' v.pk %}">{% csrf_token %}
+          <button class="btn btn-sm {% if v.status == 'paid' %}btn-success{% else %}btn-outline-secondary{% endif %}">Видати одяг</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-center text-muted py-4">Гардероб порожній</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

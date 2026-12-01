@@ -1,0 +1,21 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Розмістити клієнта{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h4>Розміщення клієнта за столиком</h4>
+      <p class="text-muted small">Клієнт здає верхній одяг у гардероб і отримує номерок. Метрдотель садить клієнта
+        за вільний (або заброньований ним) столик і викликає офіціанта.</p>
+      {% if reservation %}
+        <div class="alert alert-info">Клієнт за бронюванням: <b>{{ reservation }}</b></div>
+      {% endif %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include 'restaurant/_form_fields.html' %}
+        <button class="btn btn-dark"><i class="bi bi-bell"></i> Посадити і викликати офіціанта</button>
+        <a href="{% url 'hall' %}" class="btn btn-outline-secondary">Скасувати</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

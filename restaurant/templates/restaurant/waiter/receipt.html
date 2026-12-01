@@ -1,0 +1,34 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Чек №{{ payment.pk }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card p-4" style="font-family: 'Courier New', monospace;">
+      <div class="text-center">
+        <h5 class="mb-0">РЕСТОРАН «СМАК»</h5>
+        <div class="small">ФІСКАЛЬНИЙ ЧЕК №{{ payment.pk|stringformat:"06d" }}</div>
+        <div class="small">{{ payment.created_at|date:"d.m.Y H:i" }}</div>
+      </div>
+      <hr>
+      <div class="small">Столик №{{ payment.visit.table.number }} · Офіціант: {{ payment.visit.waiter.get_full_name|default:payment.visit.waiter.username }}</div>
+      <hr>
+      {% for i in items %}
+        <div class="d-flex justify-content-between small"><span>{{ i.dish.name }} {{ i.quantity }}×{{ i.price }}</span><span>{{ i.subtotal|floatformat:2 }}</span></div>
+      {% endfor %}
+      <hr>
+      <div class="d-flex justify-content-between fw-bold"><span>СУМА</span><span>{{ payment.amount|floatformat:2 }} грн</span></div>
+      <div class="d-flex justify-content-between small"><span>Оплата</span><span>{{ payment.get_method_display }}</span></div>
+      {% if payment.method == 'cash' and payment.received %}
+        <div class="d-flex justify-content-between small"><span>Отримано</span><span>{{ payment.received|floatformat:2 }}</span></div>
+        <div class="d-flex justify-content-between small"><span>Решта</span><span>{{ payment.change|floatformat:2 }}</span></div>
+      {% endif %}
+      <hr>
+      <div class="text-center small">Дякуємо за візит!</div>
+    </div>
+    <div class="text-center mt-3 no-print">
+      <button onclick="window.print()" class="btn btn-dark"><i class="bi bi-printer"></i> Друкувати</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">На головну</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

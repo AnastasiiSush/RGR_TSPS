@@ -1,0 +1,78 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Звіт за {{ date|date:"d.m.Y" }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Звіт за робочий день {{ date|date:"d.m.Y" }}</h3>
+  <form class="d-flex gap-2 no-print" method="get">
+    {{ filter_form.date }}<button class="btn btn-outline-dark">Показати</button>
+    <button type="button" onclick="window.print()" class="btn btn-outline-dark"><i class="bi bi-printer"></i></button>
+  </form>
+</div>
+{% if saved %}<div class="alert alert-secondary small">Звіт збережено {{ saved.created_at|date:"d.m.Y H:i" }} ({{ saved.created_by }}) — виручка на момент збереження: {{ saved.revenue|floatformat:2 }} грн.</div>{% endif %}
+
+<h5>1. Виручка, отримана за день</h5>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Усього</div><div class="stat">{{ revenue.total|floatformat:2 }}</div><div class="small">грн</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Готівкою</div><div class="stat">{{ revenue.cash|floatformat:2 }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Карткою</div><div class="stat">{{ revenue.card|floatformat:2 }}</div></div></div>
+  <div class="col-md-3"><div class="card p-3"><div class="text-muted">Чеків</div><div class="stat">{{ revenue.count }}</div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header bg-white">Чеки</div>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>№</th><th>Час</th><th>Столик</th><th>Оплата</th><th class="text-end">Сума</th></tr></thead>
+        {% for p in revenue.payments %}
+          <tr><td><a href="{% url 'receipt' p.pk %}">{{ p.pk|stringformat:"06d" }}</a></td><td>{{ p.created_at|time:"H:i" }}</td><td>№{{ p.visit.table.number }}</td><td>{{ p.get_method_display }}</td><td class="text-end">{{ p.amount|floatformat:2 }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="text-muted text-center">Оплат не було</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card mb-3">
+      <div class="card-header bg-white">Виручка по офіціантах</div>
+      <table class="table table-sm mb-0">
+        {% for w in waiters %}<tr><td>{{ w.visit__waiter__first_name }} {{ w.visit__waiter__last_name|default:w.visit__waiter__username }}</td><td>{{ w.n }} чек.</td><td class="text-end">{{ w.total|floatformat:2 }}</td></tr>
+        {% empty %}<tr><td class="text-muted">—</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-header bg-white">Популярні страви</div>
+      <table class="table table-sm mb-0">
+        {% for d in top_dishes %}<tr><td>{{ d.dish__name }}</td><td class="text-end">{{ d.qty }} порц.</td></tr>
+        {% empty %}<tr><td class="text-muted">—</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+
+<h5>2. Зарезервовані столики на {{ next_day|date:"d.m.Y" }}</h5>
+<div class="card mb-4">
+<table class="table table-sm mb-0">
+  <thead><tr><th>Час</th><th>Столик</th><th>Клієнт</th><th>Телефон</th><th>Гостей</th><th>Коментар</th></tr></thead>
+  {% for r in reservations %}
+    <tr><td>{{ r.time|time:"H:i" }}</td><td>№{{ r.table.number }}</td><td>{{ r.client_name }}</td><td>{{ r.phone }}</td><td>{{ r.guests }}</td><td>{{ r.comment }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-muted text-center">Бронювань немає</td></tr>{% endfor %}
+</table>
+</div>
+
+<h5>3. Меню на {{ next_day|date:"d.m.Y" }} від шеф-кухаря</h5>
+<div class="card p-3 mb-4">
+  {% if next_menu %}
+    <div class="small text-muted mb-2">Склав: {{ next_menu.created_by.get_full_name|default:next_menu.created_by.username }}, {{ next_menu.created_at|date:"d.m.Y H:i" }}</div>
+    <div class="row">
+    {% for category, dishes in next_menu_groups %}
+      <div class="col-md-4 mb-2"><b>{{ category }}</b>
+        <ul class="mb-0">{% for d in dishes %}<li>{{ d.name }} — {{ d.price|floatformat:2 }} грн</li>{% endfor %}</ul></div>
+    {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-danger"><i class="bi bi-exclamation-triangle"></i> Шеф-кухар ще не передав меню на наступний день.</div>
+  {% endif %}
+</div>
+
+<form method="post" class="no-print">{% csrf_token %}
+  <button class="btn btn-dark btn-lg"><i class="bi bi-save"></i> Закрити день і зберегти звіт</button>
+</form>
+{% endblock %}

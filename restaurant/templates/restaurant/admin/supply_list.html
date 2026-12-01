@@ -1,0 +1,59 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Замовлення продуктів{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Замовлення продуктів</h3>
+  <div class="btn-group flex-wrap">
+    <a href="?" class="btn btn-sm {% if not status %}btn-dark{% else %}btn-outline-dark{% endif %}">Усі</a>
+    {% for code, label in statuses %}
+      <a href="?status={{ code }}" class="btn btn-sm {% if status == code %}btn-dark{% else %}btn-outline-dark{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% for s in orders %}
+<div class="card mb-3">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span><b>#{{ s.pk }}</b> від {{ s.created_at|date:"d.m.Y H:i" }} · {{ s.created_by.get_full_name|default:s.created_by.username }}
+      {% if s.comment %}· <i>{{ s.comment }}</i>{% endif %}</span>
+    <span class="badge {% if s.status == 'new' %}bg-primary{% elif s.status == 'ordered' %}bg-info text-dark{% elif s.status == 'paid' %}bg-warning text-dark{% elif s.status == 'delivered' %}bg-success{% else %}bg-secondary{% endif %}">{{ s.get_status_display }}</span>
+  </div>
+  <div class="card-body py-2">
+    <table class="table table-sm mb-2">
+      <thead><tr><th>Продукт</th><th>Кількість</th><th>Ціна</th><th class="text-end">Сума</th></tr></thead>
+      {% for i in s.items.all %}
+        <tr><td>{{ i.product.name }}</td><td>{{ i.quantity|floatformat:"-3" }} {{ i.product.unit }}</td><td>{{ i.price|floatformat:2 }}</td><td class="text-end">{{ i.subtotal|floatformat:2 }}</td></tr>
+      {% endfor %}
+    </table>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="small">
+        {% if s.supplier %}Постачальник: <b>{{ s.supplier }}</b> ({{ s.supplier.phone }}) · {% endif %}
+        {% if s.delivery_date %}День поставки: <b>{{ s.delivery_date|date:"d.m.Y" }}</b> · {% endif %}
+        Разом: <b>{{ s.total|floatformat:2 }} грн</b>
+        {% if s.paid_at %} · оплачено {{ s.paid_at|date:"d.m.Y H:i" }}{% endif %}
+      </div>
+      {% if is_admin %}
+      <div class="d-flex gap-1">
+        {% if s.status == 'new' or s.status == 'ordered' %}
+          <a href="{% url 'supply_process' s.pk %}" class="btn btn-sm btn-dark">{% if s.status == 'new' %}Обробити{% else %}Змінити{% endif %}</a>
+        {% endif %}
+        {% if s.status == 'ordered' %}
+          <form method="post" action="{% url 'supply_action' s.pk %}">{% csrf_token %}<input type="hidden" name="action" value="pay">
+            <button class="btn btn-sm btn-warning">Оплатити</button></form>
+        {% endif %}
+        {% if s.status == 'paid' %}
+          <form method="post" action="{% url 'supply_action' s.pk %}">{% csrf_token %}<input type="hidden" name="action" value="deliver">
+            <button class="btn btn-sm btn-success">Прийняти поставку</button></form>
+        {% endif %}
+        {% if s.status == 'new' or s.status == 'ordered' %}
+          <form method="post" action="{% url 'supply_action' s.pk %}" onsubmit="return confirm('Скасувати замовлення?')">{% csrf_token %}<input type="hidden" name="action" value="cancel">
+            <button class="btn btn-sm btn-outline-danger">Скасувати</button></form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+  <div class="card p-4 text-center text-muted">Замовлень немає</div>
+{% endfor %}
+{% endblock %}
